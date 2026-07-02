@@ -1,5 +1,0 @@
-interface:
-  display_name: "用户工作流偏好"
-  short_description: "应用用户的协作、排查和提交习惯。"
-  default_prompt: "按我保存的个人工作流偏好处理代码修改、线上排查、分支命名和 commit message。"
-

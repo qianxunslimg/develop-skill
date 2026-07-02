@@ -5,138 +5,87 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Codex_Skill-ready-111827?style=flat-square" alt="Codex Skill">
-  <img src="https://img.shields.io/badge/Claude_Code-adapter-2563eb?style=flat-square" alt="Claude Code Adapter">
-  <img src="https://img.shields.io/badge/Generic_AGENTS.md-supported-059669?style=flat-square" alt="Generic AGENTS.md">
-  <img src="https://img.shields.io/badge/Docs-Markdown-7c3aed?style=flat-square" alt="Markdown Docs">
+  <img alt="Installable skill" src="https://img.shields.io/badge/installable-skill-111827?style=for-the-badge">
+  <img alt="Markdown rules" src="https://img.shields.io/badge/rules-markdown-2563eb?style=for-the-badge">
+  <img alt="Portable package" src="https://img.shields.io/badge/package-portable-059669?style=for-the-badge">
+  <img alt="No secrets" src="https://img.shields.io/badge/secrets-not_stored-7c3aed?style=for-the-badge">
 </p>
 
-个人 AI 协作技能库，用来沉淀跨模型可复用的工作偏好、提交规范、线上排查方法和交付边界。
+<p align="center">
+  <strong>个人 AI 协作偏好包。</strong>
+  <br>
+  把长期稳定的代码协作、排查、提交和交付习惯整理成一个可安装的 skill。
+</p>
 
-这个仓库不是 prompt 大杂烩，而是把稳定偏好整理成一个小型规则系统：`core/` 维护事实源，`adapters/` 为不同 Agent 输出它们能识别的入口。
+## Highlights
 
-## 它解决什么
+| Capability | What It Keeps Stable |
+|------------|----------------------|
+| Scope control | 严格贴合当前请求，不顺手扩大改动范围 |
+| Workspace safety | 修改前保护已有未提交内容，本轮改动保持可辨认 |
+| Production diagnosis | 优先相信服务器、容器、配置、日志和真实请求结果 |
+| Commit style | 英文 Conventional Commit summary 加中文详情 |
+| Delivery report | 汇报改了什么、验证了什么、哪些没有验证 |
+| Sensitive data | 不把密钥、账号、内部地址或一次性事故细节沉淀进仓库 |
 
-| 常见问题 | 这里的做法 |
-|----------|------------|
-| 每次换工具都要重新交代偏好 | 把长期偏好沉淀在 `core/`，再分发到 Codex、Claude 和通用 Agent 入口 |
-| 规则散落在对话历史里 | 把协作、提交、排查、数据库边界拆成可维护的规则文件 |
-| 不同 Agent 入口格式不一样 | 用 `adapters/` 输出各工具能识别的轻量入口 |
-| README 越写越像规则正文 | README 只做导航，具体规则留在 `core/` 和对应 adapter 中 |
+## Install
 
-## 架构
+把**仓库根目录**交给负责安装的 AI 或安装工具，让它安装整个目录。
 
-```mermaid
-flowchart LR
-  U[用户长期偏好] --> C[core 事实源]
-  C --> O[00-overview.md]
-  C --> W[10-collaboration.md]
-  C --> G[20-commit-style.md]
-  C --> P[30-production-troubleshooting.md]
-
-  C --> A[adapters]
-  A --> Codex[Codex Skill<br/>SKILL.md]
-  A --> Claude[Claude Code<br/>CLAUDE.md]
-  A --> Generic[通用 Agent<br/>AGENTS.md]
-
-  Codex --> R[自动背景要求]
-  Claude --> R
-  Generic --> R
-```
-
-## 规则生命周期
-
-```mermaid
-sequenceDiagram
-  participant User as 用户反馈
-  participant Core as core/
-  participant Adapter as adapters/
-  participant Agent as AI Agent
-
-  User->>Core: 沉淀可复用偏好
-  Core->>Adapter: 同步到工具适配入口
-  Adapter->>Agent: 作为背景规则加载
-  Agent->>User: 按规则执行、验证、汇报
-  User-->>Core: 继续修正不合理之处
-```
-
-## 快速使用
-
-### Codex
-
-通过软链安装为 Codex skill：
-
-```sh
-mkdir -p ~/.codex/skills
-ln -sfn <repo-path>/adapters/codex/user-workflow-preferences \
-  ~/.codex/skills/user-workflow-preferences
-```
-
-验证：
-
-```sh
-ls ~/.codex/skills/user-workflow-preferences/SKILL.md
-```
-
-安装后，Codex 会根据 `SKILL.md` 的 `description` 在代码修改、线上排查、数据库变更、部署、提交和汇报等场景自动匹配。日常不需要每次手动输入 skill 名称。
-
-### Claude Code
-
-让 Claude Code 读取：
+安装结果必须同时包含：
 
 ```text
-adapters/claude/CLAUDE.md
+SKILL.md
+rules/
 ```
 
-### 通用 Agent
+`SKILL.md` 是入口，`rules/` 才是长期要求的正文。不要只复制单个入口文件。
 
-不支持专用 skill 机制的工具，可以读取：
+手动安装时，建议保留目录名：
 
 ```text
-adapters/generic/AGENTS.md
-core/*.md
+user-workflow-preferences
 ```
 
-## 当前规则集
+安装后可以用下面的结构做自检：
 
-| 模块 | 文件 | 内容 |
-|------|------|------|
-| 总览 | `core/00-overview.md` | 协作目标、边界和整体原则 |
-| 协作 | `core/10-collaboration.md` | 中文沟通、范围控制、敏感信息处理、汇报方式 |
-| 提交 | `core/20-commit-style.md` | 分支命名和 commit message 格式 |
-| 排查 | `core/30-production-troubleshooting.md` | 线上排查顺序、Docker 命令风格、外部通知排查 |
-| Codex | `adapters/codex/user-workflow-preferences/SKILL.md` | Codex 可自动发现的 skill 入口 |
-| Claude | `adapters/claude/CLAUDE.md` | Claude Code 入口摘要 |
-| Generic | `adapters/generic/AGENTS.md` | 通用 Agent 入口摘要 |
+```sh
+test -f SKILL.md && test -d rules && find rules -maxdepth 1 -type f | sort
+```
 
-## 目录结构
+## Package Layout
 
 ```text
 develop-skill/
+├── SKILL.md
+├── README.md
 ├── assets/
 │   └── develop-skill-lockup.svg
-├── core/
-│   ├── 00-overview.md
-│   ├── 10-collaboration.md
-│   ├── 20-commit-style.md
-│   └── 30-production-troubleshooting.md
-└── adapters/
-    ├── codex/
-    │   └── user-workflow-preferences/
-    │       ├── SKILL.md
-    │       └── agents/openai.yaml
-    ├── claude/
-    │   └── CLAUDE.md
-    └── generic/
-        └── AGENTS.md
+└── rules/
+    ├── 00-overview.md
+    ├── 10-collaboration.md
+    ├── 20-commit-style.md
+    ├── 30-production-troubleshooting.md
+    ├── 40-change-workflow.md
+    └── 50-database-migration.md
 ```
 
-## 维护原则
+## Rule Source
 
-| 原则 | 说明 |
-|------|------|
-| `core/` 是事实源 | 通用规则优先写进 `core/`，避免多个 adapter 各写一套导致漂移 |
-| adapter 只做适配 | 适配层保留工具必须识别的格式、入口描述和少量摘要 |
-| README 只做入口 | 不把具体示例、迁移流程和长规则堆在首页 |
-| 规则文件承载细节 | 提交格式、数据库边界、线上排查等细节进入对应 `core/` 文件 |
-| 不记录敏感细节 | public skill 仓库不沉淀具体业务系统名、内网域名、IP、账号、token 或一次性事故细节 |
+`rules/` 是唯一事实源。新增、删除或调整偏好时，只改这里。
+
+| File | Purpose |
+|------|---------|
+| `rules/00-overview.md` | 协作目标、适用范围和默认语言 |
+| `rules/10-collaboration.md` | 范围控制、敏感信息和交付汇报 |
+| `rules/20-commit-style.md` | 分支命名和 commit message 格式 |
+| `rules/30-production-troubleshooting.md` | 线上排查顺序、Docker 命令风格和外部服务排查 |
+| `rules/40-change-workflow.md` | 工作区保护、编辑原则和格式化习惯 |
+| `rules/50-database-migration.md` | 数据库字段、迁移和 Aerich 执行边界 |
+
+## Maintenance
+
+- 公共 skill 要求只写在 `rules/`。
+- `SKILL.md` 只声明入口和加载规则源，不复制规则正文。
+- README 只说明安装、结构和维护方式，不承载具体协作规则。
+- 不沉淀具体业务系统名、内网域名、IP、账号、token 或一次性事故细节。

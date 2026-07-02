@@ -1,6 +1,6 @@
 <svg width="960" height="320" viewBox="0 0 960 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
   <title id="title">develop-skill</title>
-  <desc id="desc">Reusable AI workflow preferences for Codex, Claude Code, and generic agents.</desc>
+  <desc id="desc">Reusable AI workflow rules packaged as one installable skill.</desc>
   <rect width="960" height="320" rx="28" fill="#0f172a"/>
   <rect x="34" y="34" width="892" height="252" rx="22" fill="#111827" stroke="#334155" stroke-width="2"/>
   <path d="M86 102C86 82.1177 102.118 66 122 66H214C233.882 66 250 82.1177 250 102V194C250 213.882 233.882 230 214 230H122C102.118 230 86 213.882 86 194V102Z" fill="#1f2937" stroke="#38bdf8" stroke-width="3"/>
@@ -8,18 +8,18 @@
   <circle cx="250" cy="148" r="12" fill="#38bdf8"/>
   <path d="M274 148H374" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
   <rect x="392" y="80" width="172" height="54" rx="12" fill="#0f766e"/>
-  <text x="478" y="114" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ecfeff">core</text>
+  <text x="478" y="114" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ecfeff">rules</text>
   <rect x="392" y="162" width="172" height="54" rx="12" fill="#4338ca"/>
-  <text x="478" y="196" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#eef2ff">adapters</text>
+  <text x="478" y="196" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#eef2ff">SKILL.md</text>
   <path d="M564 107H636M564 189H636" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
   <path d="M636 107V189" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
   <rect x="666" y="66" width="166" height="42" rx="10" fill="#1e40af"/>
   <rect x="666" y="128" width="166" height="42" rx="10" fill="#7c2d12"/>
   <rect x="666" y="190" width="166" height="42" rx="10" fill="#166534"/>
-  <text x="749" y="93" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#dbeafe">Codex Skill</text>
-  <text x="749" y="155" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#ffedd5">Claude Code</text>
-  <text x="749" y="217" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#dcfce7">Generic Agent</text>
-  <text x="86" y="270" font-family="Inter, Arial, sans-serif" font-size="18" fill="#94a3b8">stable preferences -> portable rules -> agent-specific entrypoints</text>
+  <text x="749" y="93" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#dbeafe">collaboration</text>
+  <text x="749" y="155" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#ffedd5">workflow</text>
+  <text x="749" y="217" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#dcfce7">delivery</text>
+  <text x="86" y="270" font-family="Inter, Arial, sans-serif" font-size="18" fill="#94a3b8">stable preferences -> one rules source -> one installable skill</text>
   <text x="86" y="54" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#f8fafc">develop-skill</text>
   <text x="286" y="54" font-family="Inter, Arial, sans-serif" font-size="16" fill="#94a3b8">AI collaboration rules that survive tool changes</text>
 </svg>
