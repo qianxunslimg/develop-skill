@@ -1,120 +1,77 @@
 # develop-skill
 
 <p align="center">
-  <img src="assets/develop-skill-lockup.svg" alt="develop-skill: reusable AI workflow preferences" width="760">
+  <img src="assets/develop-skill-lockup.svg" alt="develop-skill: personal AI agent preferences" width="760">
 </p>
 
 <p align="center">
-  <img alt="Multi-Agent Skill" src="https://img.shields.io/badge/skill-Antigravity%20%7C%20Codex%20%7C%20Claude-111827?style=for-the-badge">
-  <img alt="On-Demand Rules" src="https://img.shields.io/badge/rules-on--demand%20routing-2563eb?style=for-the-badge">
-  <img alt="Zero Repo Intrusion" src="https://img.shields.io/badge/workspace-zero%20intrusion-059669?style=for-the-badge">
-  <img alt="No Secrets" src="https://img.shields.io/badge/secrets-never%20stored-7c3aed?style=for-the-badge">
+  <img alt="Multi-Agent" src="https://img.shields.io/badge/agents-Antigravity%20%7C%20Codex%20%7C%20Claude-111827?style=for-the-badge">
+  <img alt="Single Source of Truth" src="https://img.shields.io/badge/config-single%20source%20of%20truth-2563eb?style=for-the-badge">
+  <img alt="Zero Extra Turns" src="https://img.shields.io/badge/overhead-0%20extra%20turns-059669?style=for-the-badge">
+  <img alt="Incremental" src="https://img.shields.io/badge/rules-incremental%20growth-7c3aed?style=for-the-badge">
 </p>
 
 <p align="center">
-  <strong>跨 Agent 复用的个人工程协作偏好包（<code>user-workflow-preferences</code>）。</strong>
+  <strong>个人跨 Agent 工程偏好单一事实源（Antigravity / Gemini · Codex · Claude）。</strong>
   <br>
-  将长期稳定的沟通表达、代码改动保护、线上排查、浏览器自动化、提交规范与数据库边界沉淀为单一事实源，一次维护，多端生效。
+  一次维护，一条命令同步多端；高频常驻规则直写全局指令（0 额外轮次），低频规则留白做增量。
 </p>
 
 ---
 
-## Why This Exists
+## Design Philosophy
 
-换一个 AI 编程工具或开一段新会话，往往要反复叮嘱同一批习惯：别顺手改无关文件、别覆写手动改动、别弹出 Chrome 远程调试确认框、线上问题先看容器现场、commit 写英文 summary 配中文明细。
+过去的“大杂烩 skill”有两个通病：一是历史包袱越堆越厚（旧工具的 workaround、旧项目的框架约束），二是写着“适用于所有回答”，导致每个新会话一上来都要白跑 1–2 轮 `read_file` 工具调用。
 
-`develop-skill` 把这些稳定偏好拆成**按需加载的模块化规则**：
+现在这套重构采用**两层极简架构**：
 
-- **入口轻、按需读**：`SKILL.md` 只做触发描述和路由表，避免每轮对话把整套规则硬塞进上下文。
-- **单一事实源**：所有规则正文统一维护在 `rules/`，软链安装后修改即同步到全部 Agent。
-- **零仓库侵入**：不向业务仓库写入 `.agent/`、不修改 `.gitignore` 或任何项目级 Git 配置。
+1. **常驻核心层（`global/USER_CORE.md` → 全局指令文件）**
+   - 只放真正**每轮都需要且精炼**的硬约束（目前仅 2 块：语言/作用域/工作区底线 + Playwright MCP 优先与共享浏览器防串台）。
+   - 通过 `scripts/sync.py` 写入 `~/.gemini/GEMINI.md`、`~/.codex/AGENTS.md`、`~/.claude/CLAUDE.md` 的 `<!-- USER_PREFS_START -->` 区块，直接吃 Prompt Cache，**0 额外工具调用**，且优先级高于内置子代理。
+2. **按需增量层（`SKILL.md` + `rules/` → 多端软链）**
+   - 默认留白，不在常规问答与日常编码中触发。
+   - 以后真的遇到值得沉淀的**低频专项 SOP**，再往 `rules/<topic>.md` 里做增量并在 `SKILL.md` 注册一行路由。
 
-## Capabilities
+## Quick Sync
 
-| Module | What It Enforces |
-|---|---|
-| **沟通与表达** (`00`, `10`, `15`) | 中文优先、直接给结论与依据、删去免责赘述、严守改动范围、本地文件交付附带父目录链接 |
-| **工作区保护** (`40`) | 动手前先 `git add .` 封存既有改动，本轮新增保持 `unstaged`；以工作区当前状态为权威，不回滚用户手动修改 |
-| **分支与提交** (`20`) | 小写 `<type>/<slug>` 分支命名；英文 Conventional Commit summary + 中文 `- ` 明细列表 |
-| **线上排查** (`30`) | 优先核验服务器/容器现场（镜像 tag、环境变量、编排、日志与网络连通），命令可直接粘贴且不硬编码密钥 |
-| **数据库迁移** (`50`) | 默认只改代码不动库；`aerich migrate/upgrade` 仅在明确授权后于对应容器内执行并核对可见性 |
-| **浏览器自动化** (`60`) | 优先使用 Playwright MCP，禁止触发 Chrome DevTools 远程调试弹窗；强制新开专属 Tab、操作前校验 URL、用完即关 |
-
-## Quick Install
-
-推荐通过**符号链接（symlink）**安装整个仓库根目录（目录名固定为 `user-workflow-preferences`），这样更新本仓库后所有 Agent 立即同步，无需重复拷贝：
+修改 `global/USER_CORE.md` 后，执行一条幂等命令同步到全部 Agent（默认同时同步指令块与 skill 软链）：
 
 ```sh
-REPO_DIR="/path/to/develop-skill"
-
-# Antigravity / Gemini
-mkdir -p ~/.gemini/config/skills
-ln -sfn "$REPO_DIR" ~/.gemini/config/skills/user-workflow-preferences
-
-# Codex CLI / Codex IDE
-mkdir -p ~/.codex/skills
-ln -sfn "$REPO_DIR" ~/.codex/skills/user-workflow-preferences
-
-# Claude Code
-mkdir -p ~/.claude/skills
-ln -sfn "$REPO_DIR" ~/.claude/skills/user-workflow-preferences
-
-# Cross-agent shared skills dir (optional)
-mkdir -p ~/.agents/skills
-ln -sfn "$REPO_DIR" ~/.agents/skills/user-workflow-preferences
+python3 scripts/sync.py
 ```
 
-> 安装产物必须同时包含 `SKILL.md` 与 `rules/`，**不要**只复制单个 `SKILL.md`。
-
-### Antigravity / Gemini 浏览器强约束（推荐）
-
-Antigravity 内置了带 Chrome DevTools 远程调试能力的 `browser` 子代理，其系统提示词优先级高于普通 skill。如果你希望在任何会话里都**强制优先使用 Playwright MCP**、彻底杜绝 Chrome「要允许远程调试吗？」弹窗，建议在 `~/.gemini/GEMINI.md` 中同步保留一条最高优先级的全局规则块（与 `rules/60-browser-automation.md` 对齐）。
-
-### Verify Installation
+常用参数：
 
 ```sh
-for dir in \
-  ~/.gemini/config/skills/user-workflow-preferences \
-  ~/.codex/skills/user-workflow-preferences \
-  ~/.claude/skills/user-workflow-preferences; do
-  [ -f "$dir/SKILL.md" ] && [ -d "$dir/rules" ] && echo "OK: $dir" || echo "MISSING: $dir"
-done
+# 预览变更（不写入）
+python3 scripts/sync.py --dry-run
+
+# 仅同步指定 Agent
+python3 scripts/sync.py --targets gemini codex
 ```
 
-## Package Layout
+`sync.py` 会自动完成：
+- 更新 `~/.gemini/GEMINI.md`、`~/.codex/AGENTS.md`、`~/.claude/CLAUDE.md` 中的 `<!-- USER_PREFS_START --> ... <!-- USER_PREFS_END -->` 区块（不碰文件里的其他规则块）；
+- 清理已合并的旧 `<!-- PLAYWRIGHT_ISOLATION_START -->` 重复块；
+- 确保 `~/.gemini/config/skills/user-workflow-preferences`、`~/.codex/skills/user-workflow-preferences`、`~/.claude/skills/user-workflow-preferences`、`~/.agents/skills/user-workflow-preferences` 均软链指向本仓库根目录（遇到旧静态目录自动备份后再替换）。
+
+## Repository Layout
 
 ```text
 develop-skill/
-├── SKILL.md                             # 入口与按任务路由表（不存放规则正文）
-├── README.md                            # 安装、结构与维护说明
-├── assets/
-│   └── develop-skill-lockup.svg
-└── rules/                               # 唯一事实源（按需加载）
-    ├── 00-overview.md                   # 协作目标、适用范围与默认语言
-    ├── 10-collaboration.md              # 作用域控制、敏感信息、交付汇报与本地文件链接
-    ├── 15-expression-style.md           # 回答与成稿的表达偏好
-    ├── 20-commit-style.md               # 分支命名与 Conventional Commit 格式
-    ├── 30-production-troubleshooting.md # 线上排查顺序、Docker 诊断命令与网络代理核验
-    ├── 40-change-workflow.md            # staged/unstaged 分层保护、编辑原则与格式化
-    ├── 50-database-migration.md         # 数据库字段变更与 Aerich 执行边界
-    └── 60-browser-automation.md         # Playwright MCP 优先与共享浏览器防串台安全规范
+├── global/
+│   └── USER_CORE.md         # 高频常驻核心偏好（唯一事实源，约 200 tokens）
+├── scripts/
+│   └── sync.py              # 幂等多端同步脚本（Gemini / Codex / Claude / .agents）
+├── rules/                   # 低频专项扩展位（当前清空，按需增量添加）
+├── SKILL.md                 # Skill 入口与按需路由表
+├── README.md                # 架构与使用说明
+└── assets/
+    └── develop-skill-lockup.svg
 ```
 
-## Rule Routing
+## How to Add Rules Incrementally
 
-Agent 命中本 skill 时，**不会**一次性读完整个 `rules/` 目录，而是按当前任务类型按需加载：
-
-| Task Type | Loaded Rules |
-|---|---|
-| 所有回答与成稿 | `00-overview.md` · `10-collaboration.md` · `15-expression-style.md` |
-| 分支、提交或 commit message | `+ 20-commit-style.md` |
-| 线上排查、日志或外部服务 | `+ 30-production-troubleshooting.md` |
-| 代码/文档修改、review 与交付 | `+ 40-change-workflow.md` |
-| 数据库字段、迁移或 Aerich | `+ 50-database-migration.md` |
-| 网页访问、内网后台或浏览器自动化 | `+ 60-browser-automation.md` |
-
-## Maintenance
-
-- **单一事实源**：新增、修订或精简偏好时只改 `rules/`，每条规则按关注点归位，避免跨文件重复。
-- **职责分离**：`SKILL.md` 只维护 frontmatter 与路由表；`README.md` 只负责安装、目录说明与维护约定，不复制规则细则。
-- **安全与隐私**：仓库面向通用复用，严禁写入任何内网域名、账号、Token、私有路径或业务项目代号。
+- **高频、几乎每轮都会撞到的硬规则**（如工具禁令、安全底线）→ 精简成 1–3 行加进 `global/USER_CORE.md`，跑 `python3 scripts/sync.py` 一键同步三端。
+- **低频、只在特定任务才用得上的长 SOP** → 新建 `rules/<topic>.md`，并在 `SKILL.md` 的触发条件与路由表中加一行；**永远不要**在 `SKILL.md` 里写“适用于所有回答”。
+- **定期断舍离**：一旦某个限制是因为旧版本模型/旧插件缺陷才加的（模型升级后已不再犯错），直接删掉，保持上下文干净。
