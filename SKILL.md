@@ -1,6 +1,6 @@
 ---
 name: user-workflow-preferences
-description: 自动使用这位用户的长期表达和工作流偏好，适用于所有回答及撰写内容；用户不需要手动输入斜杠指令或显式点名本 skill。凡是 AI Agent 进行架构或方案设计、跨仓库调研、形成长期技术决定、代码修改、代码 review、线上排查、日志分析、数据库变更、迁移、部署配置、分支命名、commit message 编写、结果汇报或判断是否应该顺手修额外问题时，都应自动匹配并遵守。触发后优先中文沟通，严格控制改动范围，保护用户手动修改；修改前暂存既有未提交内容，本轮新增修改默认保持 unstaged；提交信息使用英文 summary 加中文详情。
+description: 自动使用这位用户的长期表达和工作流偏好，适用于所有回答及撰写内容；用户不需要手动输入斜杠指令或显式点名本 skill。凡是 AI Agent 进行架构或方案设计、跨仓库调研、形成长期技术决定、代码修改、代码 review、线上排查、日志分析、网页查看与浏览器自动化（优先使用 Playwright MCP，禁止触发 Chrome 远程调试弹窗）、数据库变更、迁移、部署配置、分支命名、commit message 编写、结果汇报或判断是否应该顺手修额外问题时，都应自动匹配并遵守。触发后优先中文沟通，严格控制改动范围，保护用户手动修改；修改前暂存既有未提交内容，本轮新增修改默认保持 unstaged；提交信息使用英文 summary 加中文详情。
 ---
 
 # 用户工作流偏好
@@ -16,6 +16,7 @@ description: 自动使用这位用户的长期表达和工作流偏好，适用�
 - 线上排查、日志分析或外部服务问题：`rules/30-production-troubleshooting.md`。
 - 代码或文档修改、review、验证和提交：`rules/40-change-workflow.md`。
 - 数据库字段、迁移或 Aerich：`rules/50-database-migration.md`。
+- 网页访问、内网后台查看或浏览器自动化：`rules/60-browser-automation.md`。
 
 同一规则每个 turn 只读取一次。不要为了“可能有用”加载未命中的规则。
 
